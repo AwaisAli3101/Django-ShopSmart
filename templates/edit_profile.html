@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile - ShopSmart{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .form-card {
+        background: white;
+        border-radius: 8px;
+        padding: 2rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .form-card h2 {
+        color: #2c3e50;
+        margin-bottom: 1.5rem;
+        border-bottom: 2px solid #e74c3c;
+        padding-bottom: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 0.95rem;
+        font-family: inherit;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #e74c3c;
+        box-shadow: 0 0 5px rgba(231, 76, 60, 0.3);
+    }
+
+    .form-group textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-submit {
+        background-color: #27ae60;
+        padding: 0.75rem 2rem;
+    }
+
+    .btn-submit:hover {
+        background-color: #229954;
+    }
+
+    .btn-cancel {
+        background-color: #95a5a6;
+    }
+
+    .btn-cancel:hover {
+        background-color: #7f8c8d;
+    }
+
+    .help-text {
+        font-size: 0.85rem;
+        color: #666;
+        margin-top: 0.25rem;
+    }
+
+    .avatar-preview {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background-color: #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        margin-top: 0.5rem;
+        border: 2px solid #e74c3c;
+    }
+
+    .avatar-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .avatar-preview-emoji {
+        font-size: 3rem;
+    }
+
+    .form-group input[type="file"] {
+        padding: 0.5rem;
+    }
+
+    .form-group input[type="file"]::file-selector-button {
+        background-color: #e74c3c;
+        color: white;
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        margin-right: 0.5rem;
+    }
+
+    .form-group input[type="file"]::file-selector-button:hover {
+        background-color: #c0392b;
+    }
+
+    @media (max-width: 600px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .form-card {
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <h2>✏️ Edit Profile</h2>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- Avatar Section -->
+            <fieldset>
+                <legend style="font-weight: bold; margin-bottom: 1rem; font-size: 1.1rem;">Profile Picture</legend>
+
+                {% if profile.avatar_url %}
+                    <div class="avatar-preview">
+                        <img src="{{ profile.avatar_url }}" alt="Current avatar" onerror="this.style.display='none'">
+                    </div>
+                    <p style="font-size: 0.9rem; color: #666; margin-top: 0.5rem;">Current: Online image</p>
+                {% elif profile.avatar %}
+                    <div class="avatar-preview">
+                        <img src="{{ profile.avatar.url }}" alt="Current avatar">
+                    </div>
+                    <p style="font-size: 0.9rem; color: #666; margin-top: 0.5rem;">Current: Uploaded image</p>
+                {% else %}
+                    <div class="avatar-preview">
+                        <span class="avatar-preview-emoji">👤</span>
+                    </div>
+                {% endif %}
+
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label for="avatar">Upload Profile Picture</label>
+                    <input type="file" id="avatar" name="avatar" accept="image/*">
+                    <div class="help-text">Upload JPG, PNG, or GIF (max 5MB)</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="avatar_url">Or use image URL</label>
+                    <input type="url" id="avatar_url" name="avatar_url" value="{{ profile.avatar_url|default:'' }}" placeholder="https://example.com/avatar.jpg">
+                    <div class="help-text">Direct link to your profile picture</div>
+                </div>
+            </fieldset>
+
+            <!-- Bio Section -->
+            <fieldset style="margin-top: 2rem;">
+                <legend style="font-weight: bold; margin-bottom: 1rem; font-size: 1.1rem;">Bio</legend>
+
+                <div class="form-group">
+                    <label for="bio">About You</label>
+                    <textarea id="bio" name="bio" placeholder="Tell us about yourself..." maxlength="500">{{ profile.bio|default:'' }}</textarea>
+                    <div class="help-text">Maximum 500 characters</div>
+                </div>
+            </fieldset>
+
+            <!-- Personal Information Section -->
+            <fieldset style="margin-top: 2rem;">
+                <legend style="font-weight: bold; margin-bottom: 1rem; font-size: 1.1rem;">Personal Information</legend>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" value="{{ profile.phone|default:'' }}" placeholder="Enter your phone number">
+                    <div class="help-text">Optional: 10-20 characters</div>
+                </div>
+            </fieldset>
+
+            <!-- Address Information Section -->
+            <fieldset style="margin-top: 2rem;">
+                <legend style="font-weight: bold; margin-bottom: 1rem; font-size: 1.1rem;">Address Information</legend>
+
+                <div class="form-group">
+                    <label for="address">Street Address</label>
+                    <textarea id="address" name="address" placeholder="Enter your street address">{{ profile.address|default:'' }}</textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="city">City</label>
+                        <input type="text" id="city" name="city" value="{{ profile.city|default:'' }}" placeholder="Enter your city">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="postal_code">Postal Code</label>
+                        <input type="text" id="postal_code" name="postal_code" value="{{ profile.postal_code|default:'' }}" placeholder="Enter postal code">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="country">Country</label>
+                    <input type="text" id="country" name="country" value="{{ profile.country|default:'' }}" placeholder="Enter your country">
+                </div>
+            </fieldset>
+
+            <!-- Action Buttons -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-submit">💾 Save Changes</button>
+                <a href="{% url 'profile' %}" class="btn btn-cancel">❌ Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

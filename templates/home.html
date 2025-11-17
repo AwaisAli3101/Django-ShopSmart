@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - ShopSmart{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 4rem 2rem;
+        border-radius: 8px;
+        text-align: center;
+        margin-bottom: 3rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .hero h1 {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .hero p {
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+    }
+
+    .cta-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-top: 3rem;
+    }
+
+    .feature-box {
+        background: white;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+
+    .feature-box i {
+        font-size: 2.5rem;
+        color: #e74c3c;
+        margin-bottom: 1rem;
+    }
+
+    .feature-box h3 {
+        margin-bottom: 0.5rem;
+        color: #2c3e50;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <!-- If-else logic: Display different welcome message based on authentication status -->
+    {% if user.is_authenticated %}
+        <h1>Welcome back, {{ user.username }}! 👋</h1>
+        <p>Continue shopping and find amazing products on ShopSmart</p>
+    {% else %}
+        <h1>Welcome to ShopSmart 🛍️</h1>
+        <p>Sign in to start shopping and discover amazing products</p>
+    {% endif %}
+    
+    <div class="cta-buttons">
+        <a href="{% url 'products' %}" class="btn">Browse Products</a>
+        {% if not user.is_authenticated %}
+            <a href="{% url 'admin:login' %}" class="btn btn-secondary">Sign In</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="features">
+    <div class="feature-box">
+        <div style="font-size: 2.5rem;">🚚</div>
+        <h3>Fast Shipping</h3>
+        <p>Quick and reliable delivery to your doorstep</p>
+    </div>
+    
+    <div class="feature-box">
+        <div style="font-size: 2.5rem;">💳</div>
+        <h3>Secure Payment</h3>
+        <p>Safe and secure payment methods available</p>
+    </div>
+    
+    <div class="feature-box">
+        <div style="font-size: 2.5rem;">🔄</div>
+        <h3>Easy Returns</h3>
+        <p>Hassle-free returns within 30 days</p>
+    </div>
+    
+    <div class="feature-box">
+        <div style="font-size: 2.5rem;">⭐</div>
+        <h3>Quality Guarantee</h3>
+        <p>All products are verified and authentic</p>
+    </div>
+</div>
+{% endblock %}

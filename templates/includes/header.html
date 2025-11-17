@@ -1,0 +1,36 @@
+{% load store_tags %}
+<!-- Header template with site name, navigation links, and search bar -->
+<header>
+    <div class="header-container">
+        <!-- Site Name -->
+        <a href="{% url 'home' %}" class="logo">🛍️ ShopSmart</a>
+        
+        <!-- Search Bar -->
+        <div class="search-bar">
+            <form method="get" action="{% url 'products' %}">
+                <input type="text" name="q" placeholder="Search products..." value="{{ search_query }}">
+                <button type="submit">Search</button>
+            </form>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav>
+            <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a>
+            <a href="{% url 'products' %}" class="{% if request.resolver_match.url_name == 'products' %}active{% endif %}">Products</a>
+            <a href="{% url 'cart' %}" class="cart-icon {% if request.resolver_match.url_name == 'cart' %}active{% endif %}">
+                🛒 Cart
+                {% if user.is_authenticated and user.cart.item_count > 0 %}
+                    <span class="cart-badge">{{ user.cart.item_count }}</span>
+                {% endif %}
+            </a>
+            
+            {% if user.is_authenticated %}
+                <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">👤 Profile</a>
+                <a href="{% url 'admin:logout' %}">Logout</a>
+            {% else %}
+                <a href="{% url 'admin:login' %}">Login</a>
+                <a href="{% url 'signup' %}" class="{% if request.resolver_match.url_name == 'signup' %}active{% endif %}">Sign Up</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>

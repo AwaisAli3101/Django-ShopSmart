@@ -1,0 +1,184 @@
+# Quick Start - Profile & Online Images
+
+## What's New?
+
+✨ Enhanced user profiles with avatars and bios
+🖼️ All products now display beautiful online images from Unsplash
+📱 Upload profile pictures or use image URLs
+✅ Intelligent image fallback system
+
+## Getting Started (5 minutes)
+
+### 1. View Products with Online Images
+- Go to `http://localhost:8000/products/`
+- See all 12 products with professional images
+- Try searching for products
+
+### 2. Upload Your Profile Picture
+- Click "👤 My Profile" in header
+- Click "Edit Profile" button
+- Choose "Upload Profile Picture" section
+- **Option A**: Click "Choose File" to upload JPG/PNG/GIF
+- **Option B**: Paste image URL (e.g., from Gravatar)
+- Enter bio text (optional)
+- Click "Save Changes"
+- View your updated profile!
+
+### 3. Update Your Information
+- In Edit Profile page
+- Update phone, address, city, country, postal code
+- Add or update your bio (max 500 characters)
+- Click "Save Changes"
+
+## File Uploads Work Now ✅
+
+```
+Profile Pictures (avatars):
+- Upload to: media/avatars/
+- Formats: JPG, PNG, GIF
+- Max size: 5MB recommended
+- Shows on profile page
+```
+
+## Online Images for Products ✅
+
+```
+All 12 products updated with:
+- High-quality Unsplash images
+- Automatic fallback to local images
+- Graceful placeholder if both unavailable
+```
+
+## Technical Details
+
+### New Database Fields:
+```
+Product:
+  - image_url (URLField) - Online product image URL
+
+UserProfile:
+  - avatar (ImageField) - Uploaded profile picture
+  - avatar_url (URLField) - Online avatar URL
+  - bio (TextField) - User biography (max 500 chars)
+```
+
+### How Image Fallback Works:
+```
+Product Image Priority:
+1. Online image (image_url) ✓ Fastest from CDN
+2. Local image (image) ← If online unavailable
+3. Emoji placeholder 📦 ← If both unavailable
+
+User Avatar Priority:
+1. Online avatar (avatar_url) ✓ Gravatar, etc.
+2. Uploaded avatar (avatar) ← Local file
+3. Default emoji 👤 ← If both unavailable
+```
+
+## Common Tasks
+
+### Upload a Profile Picture:
+1. My Profile → Edit Profile
+2. Select "Profile Picture" section
+3. Click "Choose File" button
+4. Select JPG/PNG/GIF image
+5. Click "Save Changes"
+✓ Done! Picture shows on profile
+
+### Add Your Bio:
+1. My Profile → Edit Profile
+2. Find "Bio" section
+3. Type about yourself (max 500 chars)
+4. Click "Save Changes"
+✓ Bio displays on profile page
+
+### View Product with Online Image:
+1. Products page
+2. See all 12 items with Unsplash images
+3. Search bar still works
+4. Click product for details
+
+### Add Different Profile Picture Later:
+1. My Profile → Edit Profile
+2. Upload new file OR paste new URL
+3. Previous picture is replaced
+4. Click "Save Changes"
+✓ Profile updated
+
+## Troubleshooting
+
+### "Profile picture not saving"
+- Ensure file is JPG, PNG, or GIF
+- File size less than 5MB
+- Click "Save Changes" button
+- Refresh page to see update
+
+### "Images not showing on products"
+- Check internet connection
+- Refresh the page
+- Clear browser cache
+- Images from Unsplash CDN should load quickly
+
+### "URL-based avatar not working"
+- Make sure URL is complete (https://...)
+- Test URL in browser separately
+- If fails, use file upload instead
+- System will automatically fallback to default
+
+## Files Modified
+
+```
+✏️ Templates:
+   - templates/profile.html (avatar display)
+   - templates/edit_profile.html (avatar upload, bio)
+   - templates/includes/product_card.html (image fallback)
+
+⚙️ Backend:
+   - store/models.py (new fields)
+   - store/views.py (avatar/bio handling)
+   - populate_online_images.py (image script)
+
+🗄️ Database:
+   - Migration 0002_product_image_url_userprofile_avatar_and_more.py
+```
+
+## API Routes
+
+```
+GET  /profile/           → View your profile
+GET  /edit-profile/      → Edit profile form
+POST /edit-profile/      → Save profile changes
+GET  /products/          → Browse products with images
+```
+
+## Features Summary
+
+| Feature | Before | After |
+|---------|--------|-------|
+| Product Images | Local only | Online + Local fallback |
+| User Avatar | Emoji only | Upload or URL |
+| User Bio | None | Text (500 chars max) |
+| Fallback System | None | 3-level intelligent fallback |
+| Image Caching | No | Yes (via Unsplash CDN) |
+
+## Next Steps
+
+- ✅ Explore products with online images
+- ✅ Upload your profile picture
+- ✅ Add your bio
+- ✅ Try image fallback (turn off internet briefly)
+- ✅ Check responsive design on mobile
+
+## Need Help?
+
+See detailed documentation:
+- PROFILE_AND_IMAGES_FEATURE.md - Full technical docs
+- QUICK_START.txt - Previous quick start guide
+- README.md - Overall project info
+
+---
+
+**Status**: ✨ Ready to Use!  
+**All 12 Products**: 🖼️ Updated with Online Images  
+**Profile System**: 👤 Enhanced & Ready  
+**Fallback System**: ✅ Fully Working

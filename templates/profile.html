@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - ShopSmart{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-container {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .profile-card {
+        background: white;
+        border-radius: 8px;
+        padding: 2rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        margin-bottom: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 2px solid #e74c3c;
+    }
+
+    .profile-avatar {
+        font-size: 4rem;
+        background-color: #f0f0f0;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+
+    .profile-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+    }
+
+    .profile-avatar-emoji {
+        font-size: 4rem;
+    }
+
+    .profile-info h2 {
+        margin: 0 0 0.5rem 0;
+        color: #2c3e50;
+    }
+
+    .profile-info p {
+        margin: 0.25rem 0;
+        color: #666;
+    }
+
+    .profile-section {
+        margin: 2rem 0;
+    }
+
+    .profile-section h3 {
+        color: #2c3e50;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid #e74c3c;
+        padding-bottom: 0.5rem;
+    }
+
+    .info-row {
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        gap: 1rem;
+        margin: 1rem 0;
+        padding: 0.5rem 0;
+    }
+
+    .info-label {
+        font-weight: bold;
+        color: #2c3e50;
+    }
+
+    .info-value {
+        color: #666;
+    }
+
+    .sidebar {
+        position: sticky;
+        top: 100px;
+    }
+
+    .sidebar-card {
+        background: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        margin-bottom: 1rem;
+    }
+
+    .sidebar-card h4 {
+        margin-top: 0;
+        color: #2c3e50;
+        border-bottom: 1px solid #e74c3c;
+        padding-bottom: 0.5rem;
+    }
+
+    .sidebar-card p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .sidebar-card .number {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: #e74c3c;
+        margin: 0.5rem 0;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    @media (max-width: 768px) {
+        .profile-container {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-header {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .sidebar {
+            position: static;
+        }
+
+        .info-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>👤 My Profile</h1>
+
+<div class="profile-container">
+    <!-- Main Profile Information -->
+    <div class="profile-card">
+        <!-- Display user details using template variables -->
+        <div class="profile-header">
+            <div class="profile-avatar">
+                {% if profile.avatar_url %}
+                    <img src="{{ profile.avatar_url }}" alt="{{ user.username }}" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=profile-avatar-emoji>👤</span>'">
+                {% elif profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" alt="{{ user.username }}" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=profile-avatar-emoji>👤</span>'">
+                {% else %}
+                    <span class="profile-avatar-emoji">👤</span>
+                {% endif %}
+            </div>
+            <div class="profile-info">
+                <h2>{{ user.first_name|default:user.username }}</h2>
+                <p><strong>Username:</strong> {{ user.username }}</p>
+                <p><strong>Email:</strong> {{ user.email }}</p>
+                <p><strong>Member Since:</strong> {{ user.date_joined|date:"F d, Y" }}</p>
+                {% if profile.bio %}
+                    <p><strong>Bio:</strong> {{ profile.bio }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Personal Information Section -->
+        <div class="profile-section">
+            <h3>Personal Information</h3>
+            <div class="info-row">
+                <span class="info-label">First Name:</span>
+                <span class="info-value">{{ user.first_name|default:"Not set" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Last Name:</span>
+                <span class="info-value">{{ user.last_name|default:"Not set" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Email:</span>
+                <span class="info-value">{{ user.email|default:"Not set" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Phone:</span>
+                <span class="info-value">{{ profile.phone|default:"Not set" }}</span>
+            </div>
+        </div>
+
+        <!-- Address Information Section -->
+        <div class="profile-section">
+            <h3>Address Information</h3>
+            <div class="info-row">
+                <span class="info-label">Address:</span>
+                <span class="info-value">{{ profile.address|default:"Not set" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">City:</span>
+                <span class="info-value">{{ profile.city|default:"Not set" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Country:</span>
+                <span class="info-value">{{ profile.country|default:"Not set" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Postal Code:</span>
+                <span class="info-value">{{ profile.postal_code|default:"Not set" }}</span>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a href="{% url 'edit_profile' %}" class="btn">Edit Profile</a>
+            <a href="{% url 'home' %}" class="btn btn-secondary">Back to Home</a>
+        </div>
+    </div>
+
+    <!-- Sidebar with Statistics -->
+    <div class="sidebar">
+        <div class="sidebar-card">
+            <h4>Account Status</h4>
+            <p>Status: <strong style="color: #27ae60;">Active</strong></p>
+            <p>Account Type: <strong>Standard</strong></p>
+        </div>
+
+        <div class="sidebar-card">
+            <h4>Shopping Stats</h4>
+            <div class="number">0</div>
+            <p>Total Orders</p>
+        </div>
+
+        <div class="sidebar-card">
+            <h4>Saved Items</h4>
+            <div class="number">0</div>
+            <p>Wishlist Items</p>
+        </div>
+
+        <div class="sidebar-card">
+            <h4>Quick Links</h4>
+            <a href="{% url 'products' %}" class="btn btn-small" style="display: block; text-align: center; margin-top: 0.5rem;">Browse Products</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

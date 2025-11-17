@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+{% load store_tags %}
+
+{% block title %}Products - ShopSmart{% endblock %}
+
+{% block extra_css %}
+<style>
+    .products-header {
+        margin-bottom: 2rem;
+    }
+
+    .products-header h1 {
+        margin-bottom: 0.5rem;
+        color: #2c3e50;
+    }
+
+    .filter-section {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .filter-section form {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .filter-section input {
+        flex: 1;
+        min-width: 200px;
+        padding: 0.75rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 0.95rem;
+    }
+
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .product-card {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: transform 0.3s, box-shadow 0.3s;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .product-image {
+        width: 100%;
+        height: 200px;
+        background-color: #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .product-image-container {
+        width: 100%;
+        height: 200px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .product-image-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .product-card:hover .product-image-container img {
+        transform: scale(1.05);
+    }
+
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .placeholder-image {
+        font-size: 3rem;
+    }
+
+    .product-content {
+        padding: 1.5rem;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .product-content h3 {
+        margin: 0 0 0.5rem 0;
+        color: #2c3e50;
+        font-size: 1.1rem;
+    }
+
+    .product-description {
+        color: #666;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+        flex-grow: 1;
+    }
+
+    .product-footer {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid #eee;
+        padding-top: 1rem;
+    }
+
+    .price-stock {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .price {
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #e74c3c;
+    }
+
+    .stock-status {
+        font-size: 0.85rem;
+        font-weight: bold;
+    }
+
+    .stock-status.in-stock {
+        color: #27ae60;
+    }
+
+    .stock-status.out-of-stock {
+        color: #e74c3c;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .pagination a, .pagination span {
+        padding: 0.75rem 1rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        background: white;
+        text-decoration: none;
+        color: #2c3e50;
+        transition: background-color 0.3s;
+    }
+
+    .pagination a:hover {
+        background-color: #e74c3c;
+        color: white;
+        border-color: #e74c3c;
+    }
+
+    .pagination .current {
+        background-color: #e74c3c;
+        color: white;
+        border-color: #e74c3c;
+    }
+
+    .no-products {
+        background: white;
+        padding: 2rem;
+        border-radius: 8px;
+        text-align: center;
+        color: #666;
+    }
+
+    .no-products h2 {
+        color: #2c3e50;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="products-header">
+    <h1>🏪 Products</h1>
+    <p>Discover our amazing collection of quality products</p>
+</div>
+
+<!-- Search Filter Section -->
+<div class="filter-section">
+    <form method="get" action="{% url 'products' %}">
+        <input type="text" name="q" placeholder="Search for products..." value="{{ search_query }}">
+        <button type="submit" class="btn">Search</button>
+        {% if search_query %}
+            <a href="{% url 'products' %}" class="btn btn-secondary">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+<!-- Products Grid using for loop with comments -->
+{% if products %}
+    <div class="products-grid">
+        <!-- 
+        For loop iterating through all products from the current page
+        Each product is passed to the reusable product_card include template
+        This allows for a clean, maintainable product display structure
+        -->
+        {% for product in products %}
+            {% include 'includes/product_card.html' %}
+        {% endfor %}
+    </div>
+
+    <!-- Pagination Controls -->
+    {% if page_obj.has_other_pages %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1{% if search_query %}&q={{ search_query }}{% endif %}">First</a>
+                <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">Previous</a>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <span class="current">{{ num }}</span>
+                {% else %}
+                    <a href="?page={{ num }}{% if search_query %}&q={{ search_query }}{% endif %}">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">Next</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&q={{ search_query }}{% endif %}">Last</a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% else %}
+    <div class="no-products">
+        <h2>No Products Found</h2>
+        <p>
+            {% if search_query %}
+                We couldn't find any products matching "{{ search_query }}". Try a different search.
+            {% else %}
+                No products available at the moment. Check back soon!
+            {% endif %}
+        </p>
+        {% if search_query %}
+            <a href="{% url 'products' %}" class="btn">View All Products</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}
